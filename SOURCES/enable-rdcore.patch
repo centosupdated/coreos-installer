@@ -1,0 +1,10 @@
+--- coreos-installer-0.9.1/Cargo.toml	2021-05-14T03:33:33+00:00
++++ coreos-installer-0.9.1/Cargo.toml	2021-05-17T14:08:34.787109+00:00
+@@ -120,6 +120,7 @@
+ version = "^1.0"
+ 
+ [features]
++default = ["rdcore"]
+ rdcore = []
+ [target."cfg(target_arch = \"s390x\")".dependencies.mbrman]
+ version = ">= 0.3, < 0.5"
