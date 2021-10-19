@@ -1,6 +1,6 @@
---- coreos-installer-0.9.1/Cargo.toml	2021-05-14T03:33:33+00:00
-+++ coreos-installer-0.9.1/Cargo.toml	2021-05-17T14:08:34.787109+00:00
-@@ -120,6 +120,7 @@
+--- coreos-installer-0.10.0/Cargo.toml	2021-09-02 10:48:49.577922841 +0200
++++ coreos-installer-0.10.0/Cargo.toml	2021-09-02 10:49:23.366370513 +0200
+@@ -129,6 +129,7 @@
  version = "^1.0"
  
  [features]

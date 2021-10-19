@@ -5,18 +5,22 @@
 # The library is for internal code reuse and is not a public API
 %global __cargo_is_lib 0
 
+%global coidracutcommit afa3e35f1df3430e3eaf271a16a6083e6e2e8504
+%global coidracutshortcommit %(c=%{coidracutcommit}; echo ${c:0:7})
+
 %global crate coreos-installer
 
 Name:           %{crate}
-Version:        0.9.1
-Release:        17%{?dist}
+Version:        0.10.1
+Release:        1%{?dist}
 Summary:        Installer for Fedora CoreOS and RHEL CoreOS
 
 # Upstream license specification: Apache-2.0
 License:        ASL 2.0
-URL:            https://github.com/fedora-iot/coreos-installer
+URL:            https://github.com/coreos/coreos-installer
 Source:         https://crates.io/api/v1/crates/%{crate}/%{version}/download#/%{crate}-%{version}.crate
 Source1:        https://github.com/coreos/coreos-installer/releases/download/v%{version}/%{crate}-%{version}-vendor.tar.gz
+Source2:	https://github.com/runcom/coreos-installer-dracut/archive/%{coidracutcommit}/coreos-installer-dracut-%{coidracutshortcommit}.tar.gz
 
 # The RHEL 8 rust-toolset macros don't let us enable features from the
 # %%cargo_* macros.  Enable rdcore directly in Cargo.toml.
@@ -25,23 +29,14 @@ Patch0:         enable-rdcore.patch
 # https://github.com/coreos/coreos-installer/pull/360
 # https://github.com/coreos/coreos-installer/issues/372
 # https://bugzilla.redhat.com/show_bug.cgi?id=1863466
-Patch1:         disable-lto-0.6.0.patch
-# Add coreos.force_persist_ip karg forwarding
-# https://github.com/coreos/coreos-installer/pull/554
-Patch2:         force_persist_ip-0.9.1.patch
-# Support s390x DASDs in VMs via virtio
-# https://github.com/coreos/coreos-installer/pull/552
-Patch3:         s390x-support-virtio-dasd-0.9.1.patch
-Patch4:         coidracut.patch
-Patch5:         coidracut2.patch
-Patch6:         coidracut3.patch
-Patch7:         coidracut4.patch
-Patch8:         coidracut5.patch
+Patch1:         disable-lto.patch
 
 ExclusiveArch:  %{rust_arches}
 BuildRequires:  openssl-devel
+BuildRequires:  xz-devel
 BuildRequires:  rust-toolset
 BuildRequires:  systemd
+BuildRequires:  gnupg2
 
 Requires:       gnupg
 Requires:       kpartx
@@ -62,9 +57,6 @@ Requires:       /usr/sbin/zipl
 # deprecated `coreos-installer` package (https://src.fedoraproject.org/rpms/coreos-installer),
 # an explicit `Obsoletes:` for `coreos-installer` is not necessary.
 
-# Obsolete dracut modules as they are not provided in this package.
-Obsoletes:      coreos-installer-dracut < 0.0.1
-
 %global _description %{expand:
 coreos-installer installs Fedora CoreOS or RHEL CoreOS to bare-metal
 machines (or, occasionally, to virtual machines).
@@ -78,6 +70,7 @@ machines (or, occasionally, to virtual machines).
 
 %prep
 %autosetup -n %{crate}-%{version} -p1
+%setup -D -T -a 2
 %cargo_prep -V 1
 # https://github.com/rust-lang-nursery/error-chain/pull/289
 find -name '*.rs' -executable -exec chmod a-x {} \;
@@ -100,19 +93,17 @@ install -D -m 0644 -t %{buildroot}%{_unitdir} systemd/coreos-installer.target
 install -D -m 0644 -t %{buildroot}%{_unitdir} systemd/coreos-installer-post.target
 install -D -m 0755 -t %{buildroot}%{_systemdgeneratordir} systemd/coreos-installer-generator
 mv %{buildroot}%{_bindir}/rdcore %{buildroot}%{dracutlibdir}/modules.d/50rdcore/
-cp -a %{buildroot}%{_bindir}/coreos-installer %{buildroot}%{dracutlibdir}/modules.d/50rdcore/
-install -D -m 0755 -t %{buildroot}%{dracutlibdir}/modules.d/50rdcore scripts/coreos-installer-service
-install -D -m 0755 -t %{buildroot}%{dracutlibdir}/modules.d/50rdcore scripts/growfs
-install -D -m 0755 -t %{buildroot}%{dracutlibdir}/modules.d/50rdcore scripts/coreos-installer-disable-device-auto-activation
-install -D -m 0644 -t %{buildroot}%{dracutlibdir}/modules.d/50rdcore systemd/coreos-installer-disable-device-auto-activation.service
-install -D -m 0644 -t %{buildroot}%{dracutlibdir}/modules.d/50rdcore systemd/coreos-installer.service
-install -D -m 0644 -t %{buildroot}%{dracutlibdir}/modules.d/50rdcore systemd/growfs.service
-install -D -m 0644 -t %{buildroot}%{dracutlibdir}/modules.d/50rdcore systemd/coreos-installer-reboot.service
-install -D -m 0644 -t %{buildroot}%{dracutlibdir}/modules.d/50rdcore systemd/coreos-installer-noreboot.service
-install -D -m 0644 -t %{buildroot}%{dracutlibdir}/modules.d/50rdcore systemd/coreos-installer-pre.target
-install -D -m 0644 -t %{buildroot}%{dracutlibdir}/modules.d/50rdcore systemd/coreos-installer.target
-install -D -m 0644 -t %{buildroot}%{dracutlibdir}/modules.d/50rdcore systemd/coreos-installer-post.target
-install -D -m 0755 -t %{buildroot}%{dracutlibdir}/modules.d/50rdcore systemd/coreos-installer-generator
+
+# 51coreos-installer for coreos-installer-dracut
+install -D -m 0755 -t %{buildroot}%{dracutlibdir}/modules.d/51coreos-installer coreos-installer-dracut-%{coidracutcommit}/dracut/51coreos-installer/module-setup.sh
+install -D -m 0755 -t %{buildroot}%{dracutlibdir}/modules.d/51coreos-installer coreos-installer-dracut-%{coidracutcommit}/dracut/systemd/coreos-installer.target
+install -D -m 0755 -t %{buildroot}%{dracutlibdir}/modules.d/51coreos-installer coreos-installer-dracut-%{coidracutcommit}/dracut/scripts/coreos-installer-service
+install -D -m 0755 -t %{buildroot}%{dracutlibdir}/modules.d/51coreos-installer coreos-installer-dracut-%{coidracutcommit}/dracut/scripts/coreos-installer-growfs
+install -D -m 0644 -t %{buildroot}%{dracutlibdir}/modules.d/51coreos-installer coreos-installer-dracut-%{coidracutcommit}/dracut/systemd/coreos-installer.service
+install -D -m 0644 -t %{buildroot}%{dracutlibdir}/modules.d/51coreos-installer coreos-installer-dracut-%{coidracutcommit}/dracut/systemd/coreos-installer-growfs.service
+install -D -m 0644 -t %{buildroot}%{dracutlibdir}/modules.d/51coreos-installer coreos-installer-dracut-%{coidracutcommit}/dracut/systemd/coreos-installer-reboot.service
+install -D -m 0644 -t %{buildroot}%{dracutlibdir}/modules.d/51coreos-installer coreos-installer-dracut-%{coidracutcommit}/dracut/systemd/coreos-installer-noreboot.service
+install -D -m 0755 -t %{buildroot}%{dracutlibdir}/modules.d/51coreos-installer coreos-installer-dracut-%{coidracutcommit}/dracut/systemd/coreos-installer-generator
 
 %package     -n %{crate}-bootinfra
 Summary:     %{crate} boot-time infrastructure for use on Fedora/RHEL CoreOS
@@ -127,10 +118,21 @@ This subpackage contains boot-time infrastructure for Fedora CoreOS and
 RHEL CoreOS.  It is not needed on other platforms.
 
 %files       -n %{crate}-bootinfra
-%{dracutlibdir}/modules.d/*
+%{dracutlibdir}/modules.d/50rdcore/*
 %{_libexecdir}/*
 %{_unitdir}/*
 %{_systemdgeneratordir}/*
+
+%package     -n %{crate}-dracut
+Summary:     %{crate} provides coreos-installer as a dracut module.
+Requires:   %{crate} = %{version}-%{release}
+
+%description -n %{crate}-dracut
+This subpackage contains files and configuration to run coreos-installer
+from the initramfs.
+
+%files       -n %{crate}-dracut
+%{dracutlibdir}/modules.d/51coreos-installer/*
 
 %if %{with check}
 %check
@@ -138,6 +140,21 @@ RHEL CoreOS.  It is not needed on other platforms.
 %endif
 
 %changelog
+* Wed Oct 13 2021 Antonio Murdaca <runcom@linux.com> - 0.10.1-1
+- bump to 0.10.1
+- bump coreos-installer-dracut
+
+* Thu Sep 9 2021 Antonio Murdaca <runcom@redhat.com> - 0.9.1-19
+- add a new coreos-installer-dracut subpkg to include just the
+  dracut module (fedora-iot/coreos-installer-dracut)
+
+* Tue Aug 31 2021 Jan Schintag <jschinta@redhat.com> - 0.10.0-1
+- Bump version to 0.10.0
+
+* Mon Jun 21 2021 Jonathan Lebon <jlebon@redhat.com> - 0.9.1-4
+- Add xz-devel BR to ensure we're not bundling
+  Related: https://bugzilla.redhat.com/show_bug.cgi?id=1974453
+
 * Thu Jun 10 2021 Benjamin Gilbert <bgilbert@redhat.com> - 0.9.1-3
 - Support s390x DASDs in VMs via virtio
 

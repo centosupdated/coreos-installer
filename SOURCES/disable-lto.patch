@@ -1,0 +1,12 @@
+--- coreos-installer-0.10.0/Cargo.toml	2021-09-02 10:50:54.538578470 +0200
++++ coreos-installer-0.10.0/Cargo.toml	2021-09-02 10:51:20.779926148 +0200
+@@ -35,9 +35,6 @@
+ [profile.dev.package.miniz_oxide]
+ opt-level = 3
+ 
+-[profile.release]
+-lto = true
+-
+ [lib]
+ name = "libcoreinst"
+ path = "src/lib.rs"
