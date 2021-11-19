@@ -5,14 +5,14 @@
 # The library is for internal code reuse and is not a public API
 %global __cargo_is_lib 0
 
-%global coidracutcommit afa3e35f1df3430e3eaf271a16a6083e6e2e8504
+%global coidracutcommit 80d42a6b34c0942309331f2533d1af61582f4320
 %global coidracutshortcommit %(c=%{coidracutcommit}; echo ${c:0:7})
 
 %global crate coreos-installer
 
 Name:           %{crate}
 Version:        0.10.1
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Installer for Fedora CoreOS and RHEL CoreOS
 
 # Upstream license specification: Apache-2.0
@@ -140,6 +140,9 @@ from the initramfs.
 %endif
 
 %changelog
+* Thu Nov 18 2021 Antonio Murdaca <runcom@linux.com> - 0.10.1-2
+- fix dracut module dependencies
+
 * Wed Oct 13 2021 Antonio Murdaca <runcom@linux.com> - 0.10.1-1
 - bump to 0.10.1
 - bump coreos-installer-dracut
