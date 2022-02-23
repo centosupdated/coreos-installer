@@ -5,13 +5,13 @@
 # The library is for internal code reuse and is not a public API
 %global __cargo_is_lib 0
 
-%global coidracutcommit 80d42a6b34c0942309331f2533d1af61582f4320
+%global coidracutcommit ce0fe1ef3352827acc660a0c53156f68dc44bca7
 %global coidracutshortcommit %(c=%{coidracutcommit}; echo ${c:0:7})
 
 %global crate coreos-installer
 
 Name:           %{crate}
-Version:        0.10.1
+Version:        0.11.0
 Release:        2%{?dist}
 Summary:        Installer for Fedora CoreOS and RHEL CoreOS
 
@@ -101,8 +101,10 @@ install -D -m 0755 -t %{buildroot}%{dracutlibdir}/modules.d/51coreos-installer c
 install -D -m 0755 -t %{buildroot}%{dracutlibdir}/modules.d/51coreos-installer coreos-installer-dracut-%{coidracutcommit}/dracut/scripts/coreos-installer-growfs
 install -D -m 0644 -t %{buildroot}%{dracutlibdir}/modules.d/51coreos-installer coreos-installer-dracut-%{coidracutcommit}/dracut/systemd/coreos-installer.service
 install -D -m 0644 -t %{buildroot}%{dracutlibdir}/modules.d/51coreos-installer coreos-installer-dracut-%{coidracutcommit}/dracut/systemd/coreos-installer-growfs.service
+install -D -m 0644 -t %{buildroot}%{dracutlibdir}/modules.d/51coreos-installer coreos-installer-dracut-%{coidracutcommit}/dracut/systemd/coreos-installer-luks-open.service
 install -D -m 0644 -t %{buildroot}%{dracutlibdir}/modules.d/51coreos-installer coreos-installer-dracut-%{coidracutcommit}/dracut/systemd/coreos-installer-reboot.service
 install -D -m 0644 -t %{buildroot}%{dracutlibdir}/modules.d/51coreos-installer coreos-installer-dracut-%{coidracutcommit}/dracut/systemd/coreos-installer-noreboot.service
+install -D -m 0644 -t %{buildroot}%{dracutlibdir}/modules.d/51coreos-installer coreos-installer-dracut-%{coidracutcommit}/dracut/systemd/coreos-installer-poweroff.service
 install -D -m 0755 -t %{buildroot}%{dracutlibdir}/modules.d/51coreos-installer coreos-installer-dracut-%{coidracutcommit}/dracut/systemd/coreos-installer-generator
 
 %package     -n %{crate}-bootinfra
@@ -140,6 +142,12 @@ from the initramfs.
 %endif
 
 %changelog
+* Thu Feb 10 2022 Antonio Murdaca <runcom@linux.com> - 0.11.0-2
+- update coi-dracut to support default poweroff behavior
+
+* Wed Feb 02 2022 Antonio Murdaca <runcom@linux.com> - 0.11.0-1
+- bump to 0.11.0 and support luks in -dracut
+
 * Thu Nov 18 2021 Antonio Murdaca <runcom@linux.com> - 0.10.1-2
 - fix dracut module dependencies
 
