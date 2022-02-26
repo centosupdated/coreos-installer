@@ -5,14 +5,14 @@
 # The library is for internal code reuse and is not a public API
 %global __cargo_is_lib 0
 
-%global coidracutcommit ce0fe1ef3352827acc660a0c53156f68dc44bca7
+%global coidracutcommit 1a262bd9553ee0b3607b4d1982947a1fd6567c35
 %global coidracutshortcommit %(c=%{coidracutcommit}; echo ${c:0:7})
 
 %global crate coreos-installer
 
 Name:           %{crate}
 Version:        0.11.0
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Installer for Fedora CoreOS and RHEL CoreOS
 
 # Upstream license specification: Apache-2.0
@@ -142,6 +142,9 @@ from the initramfs.
 %endif
 
 %changelog
+* Thu Feb 24 2022 Antonio Murdaca <runcom@linux.com> - 0.11.0-3
+- update coi-dracut to fix growfs service Before
+
 * Thu Feb 10 2022 Antonio Murdaca <runcom@linux.com> - 0.11.0-2
 - update coi-dracut to support default poweroff behavior
 
