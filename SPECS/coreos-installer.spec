@@ -5,14 +5,14 @@
 # The library is for internal code reuse and is not a public API
 %global __cargo_is_lib 0
 
-%global coidracutcommit 38d9f618cd6817ec7c1f1797b273d6f1f46852cb
+%global coidracutcommit 89d5789ef30ee35c7d083f425c7a083459989dbd
 %global coidracutshortcommit %(c=%{coidracutcommit}; echo ${c:0:7})
 
 %global crate coreos-installer
 
 Name:           %{crate}
 Version:        0.15.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Installer for Fedora CoreOS and RHEL CoreOS
 
 # Upstream license specification: Apache-2.0
@@ -115,6 +115,9 @@ from the initramfs.
 %endif
 
 %changelog
+* Mon Sep 05 2022 Antonio Murdaca <runcom@linux.com> - 0.15.0-2
+- revert bump coi-dracut, 8.7 won't support growing LVM
+
 * Mon Aug 22 2022 Antonio Murdaca <runcom@linux.com> - 0.15.0-1
 - bump to 0.15.0
 - bump coi-dracut to support LVM backed images
