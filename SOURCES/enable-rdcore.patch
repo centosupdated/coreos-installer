@@ -1,9 +1,9 @@
---- coreos-installer-0.11.0/Cargo.toml	1970-01-01T00:00:01+00:00
-+++ coreos-installer-0.11.0/Cargo.toml	2021-12-15T20:13:31.152703+00:00
-@@ -139,6 +139,7 @@
- version = "^1.0"
+--- coreos-installer-0.15.0/Cargo.toml.old	2022-06-30 14:41:55.017099085 -0400
++++ coreos-installer-0.15.0/Cargo.toml	2022-06-30 14:44:20.754046186 -0400
+@@ -156,6 +156,7 @@
  
  [features]
+ mangen = ["clap_mangen"]
 +default = ["rdcore"]
  rdcore = []
  [target."cfg(target_arch = \"s390x\")".dependencies.mbrman]

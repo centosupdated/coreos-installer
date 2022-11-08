@@ -5,14 +5,14 @@
 # The library is for internal code reuse and is not a public API
 %global __cargo_is_lib 0
 
-%global coidracutcommit 1a262bd9553ee0b3607b4d1982947a1fd6567c35
+%global coidracutcommit 89d5789ef30ee35c7d083f425c7a083459989dbd
 %global coidracutshortcommit %(c=%{coidracutcommit}; echo ${c:0:7})
 
 %global crate coreos-installer
 
 Name:           %{crate}
-Version:        0.11.0
-Release:        3%{?dist}
+Version:        0.15.0
+Release:        2%{?dist}
 Summary:        Installer for Fedora CoreOS and RHEL CoreOS
 
 # Upstream license specification: Apache-2.0
@@ -25,14 +25,10 @@ Source2:	https://github.com/runcom/coreos-installer-dracut/archive/%{coidracutco
 # The RHEL 8 rust-toolset macros don't let us enable features from the
 # %%cargo_* macros.  Enable rdcore directly in Cargo.toml.
 Patch0:         enable-rdcore.patch
-# LTO causes runtime crashes on s390x
-# https://github.com/coreos/coreos-installer/pull/360
-# https://github.com/coreos/coreos-installer/issues/372
-# https://bugzilla.redhat.com/show_bug.cgi?id=1863466
-Patch1:         disable-lto.patch
 
 ExclusiveArch:  %{rust_arches}
 BuildRequires:  openssl-devel
+# To ensure we're not bundling system libraries
 BuildRequires:  xz-devel
 BuildRequires:  rust-toolset
 BuildRequires:  systemd
@@ -63,11 +59,6 @@ machines (or, occasionally, to virtual machines).
 }
 %description %{_description}
 
-%files
-%license LICENSE
-%doc README.md
-%{_bindir}/coreos-installer
-
 %prep
 %autosetup -n %{crate}-%{version} -p1
 %setup -D -T -a 2
@@ -79,33 +70,9 @@ find -name '*.rs' -executable -exec chmod a-x {} \;
 %cargo_build
 
 %install
-%cargo_install
-# Install binaries, dracut modules, units, targets, generators for running via systemd
-install -D -m 0755 -t %{buildroot}%{dracutlibdir}/modules.d/50rdcore dracut/50rdcore/module-setup.sh
-install -D -m 0755 -t %{buildroot}%{_libexecdir} scripts/coreos-installer-service
-install -D -m 0755 -t %{buildroot}%{_libexecdir} scripts/coreos-installer-disable-device-auto-activation
-install -D -m 0644 -t %{buildroot}%{_unitdir} systemd/coreos-installer-disable-device-auto-activation.service
-install -D -m 0644 -t %{buildroot}%{_unitdir} systemd/coreos-installer.service
-install -D -m 0644 -t %{buildroot}%{_unitdir} systemd/coreos-installer-reboot.service
-install -D -m 0644 -t %{buildroot}%{_unitdir} systemd/coreos-installer-noreboot.service
-install -D -m 0644 -t %{buildroot}%{_unitdir} systemd/coreos-installer-pre.target
-install -D -m 0644 -t %{buildroot}%{_unitdir} systemd/coreos-installer.target
-install -D -m 0644 -t %{buildroot}%{_unitdir} systemd/coreos-installer-post.target
-install -D -m 0755 -t %{buildroot}%{_systemdgeneratordir} systemd/coreos-installer-generator
-mv %{buildroot}%{_bindir}/rdcore %{buildroot}%{dracutlibdir}/modules.d/50rdcore/
-
+%make_install RELEASE=1
 # 51coreos-installer for coreos-installer-dracut
-install -D -m 0755 -t %{buildroot}%{dracutlibdir}/modules.d/51coreos-installer coreos-installer-dracut-%{coidracutcommit}/dracut/51coreos-installer/module-setup.sh
-install -D -m 0755 -t %{buildroot}%{dracutlibdir}/modules.d/51coreos-installer coreos-installer-dracut-%{coidracutcommit}/dracut/systemd/coreos-installer.target
-install -D -m 0755 -t %{buildroot}%{dracutlibdir}/modules.d/51coreos-installer coreos-installer-dracut-%{coidracutcommit}/dracut/scripts/coreos-installer-service
-install -D -m 0755 -t %{buildroot}%{dracutlibdir}/modules.d/51coreos-installer coreos-installer-dracut-%{coidracutcommit}/dracut/scripts/coreos-installer-growfs
-install -D -m 0644 -t %{buildroot}%{dracutlibdir}/modules.d/51coreos-installer coreos-installer-dracut-%{coidracutcommit}/dracut/systemd/coreos-installer.service
-install -D -m 0644 -t %{buildroot}%{dracutlibdir}/modules.d/51coreos-installer coreos-installer-dracut-%{coidracutcommit}/dracut/systemd/coreos-installer-growfs.service
-install -D -m 0644 -t %{buildroot}%{dracutlibdir}/modules.d/51coreos-installer coreos-installer-dracut-%{coidracutcommit}/dracut/systemd/coreos-installer-luks-open.service
-install -D -m 0644 -t %{buildroot}%{dracutlibdir}/modules.d/51coreos-installer coreos-installer-dracut-%{coidracutcommit}/dracut/systemd/coreos-installer-reboot.service
-install -D -m 0644 -t %{buildroot}%{dracutlibdir}/modules.d/51coreos-installer coreos-installer-dracut-%{coidracutcommit}/dracut/systemd/coreos-installer-noreboot.service
-install -D -m 0644 -t %{buildroot}%{dracutlibdir}/modules.d/51coreos-installer coreos-installer-dracut-%{coidracutcommit}/dracut/systemd/coreos-installer-poweroff.service
-install -D -m 0755 -t %{buildroot}%{dracutlibdir}/modules.d/51coreos-installer coreos-installer-dracut-%{coidracutcommit}/dracut/systemd/coreos-installer-generator
+%make_install -C coreos-installer-dracut-%{coidracutcommit}
 
 %package     -n %{crate}-bootinfra
 Summary:     %{crate} boot-time infrastructure for use on Fedora/RHEL CoreOS
@@ -136,12 +103,25 @@ from the initramfs.
 %files       -n %{crate}-dracut
 %{dracutlibdir}/modules.d/51coreos-installer/*
 
+%files       -n %{crate}
+%license LICENSE
+%doc README.md
+%{_bindir}/coreos-installer
+%{_mandir}/man8/*
+
 %if %{with check}
 %check
 %cargo_test
 %endif
 
 %changelog
+* Mon Sep 05 2022 Antonio Murdaca <runcom@linux.com> - 0.15.0-2
+- revert bump coi-dracut, 8.7 won't support growing LVM
+
+* Mon Aug 22 2022 Antonio Murdaca <runcom@linux.com> - 0.15.0-1
+- bump to 0.15.0
+- bump coi-dracut to support LVM backed images
+
 * Thu Feb 24 2022 Antonio Murdaca <runcom@linux.com> - 0.11.0-3
 - update coi-dracut to fix growfs service Before
 
